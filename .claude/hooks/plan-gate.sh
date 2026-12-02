@@ -21,6 +21,7 @@ case "$tool" in
   Edit|Write|NotebookEdit)
     path=$(jq -r '.tool_input.file_path // .tool_input.notebook_path // empty' <<<"$input")
     case "$path" in /*) ;; *) path="$root/$path" ;; esac
+    case "$path" in */.git/*|*/.git) deny "never edit inside .git" ;; esac
     path=$(realpath -m "$path")
     case "$path" in
       */.git/*|*/.git) deny "never edit inside .git" ;;

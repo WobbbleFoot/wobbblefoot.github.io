@@ -16,5 +16,5 @@ if [ -n "$sub" ]; then
   exit 0
 fi
 log="$CLAUDE_PROJECT_DIR/docs/agents/$a/tech-log.md"
-[ -f "$log" ] && echo "- $(date '+%F %H:%M')  AUTO SNAPSHOT before compaction: branch $(git branch --show-current), HEAD $(git rev-parse --short HEAD), $(git status --porcelain | wc -l) uncommitted files" >> "$log"
+[ -f "$log" ] && echo "- $(date '+%F %H:%M')  AUTO SNAPSHOT before compaction: branch $(git -C "$CLAUDE_PROJECT_DIR" branch --show-current), HEAD $(git -C "$CLAUDE_PROJECT_DIR" rev-parse --short HEAD), $(git -C "$CLAUDE_PROJECT_DIR" status --porcelain | wc -l) uncommitted files" >> "$log"
 echo "Keep: you are the $a agent; the phase and chunk IDs in progress; which plans are approved; messages you are waiting on. Full state is in docs/agents/$a/tech-log.md."
