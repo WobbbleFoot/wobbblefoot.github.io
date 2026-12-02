@@ -1,0 +1,33 @@
+node_modules/
+dist/
+.astro/
+.env*
+
+# Local copies of role skills from ~/.claude/skills. Most have no licence,
+# and the repository is public, so they stay out of git.
+.claude/skills/accessibility-compliance/
+.claude/skills/accessible-animation/
+.claude/skills/adversarial-reviewer/
+.claude/skills/animation-performance/
+.claude/skills/ascii-animation/
+.claude/skills/autonomous-investigation/
+.claude/skills/break-ui/
+.claude/skills/choreograph/
+.claude/skills/codebase-design/
+.claude/skills/diagnosing-bugs/
+.claude/skills/domain-modeling/
+.claude/skills/emil-design-eng/
+.claude/skills/frontend-design/
+.claude/skills/micro-interaction/
+.claude/skills/ponytail-review/
+.claude/skills/red-green-proof/
+.claude/skills/security-audit/
+.claude/skills/senior-security/
+.claude/skills/systematic-debugging/
+.claude/skills/task-coordination-strategies/
+.claude/skills/team-communication-protocols/
+.claude/skills/typescript-v6/
+.claude/skills/verification-before-completion/
+.claude/skills/vite-v8/
+.claude/skills/webapp-testing/
+.claude/skills/writing-plans/

@@ -1,0 +1,4 @@
+# chat index
+
+One line per finding: date, title, path, status.
+

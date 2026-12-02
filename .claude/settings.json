@@ -1,0 +1,132 @@
+{
+  "env": {
+    "GSTACK_DESTRUCTIVE_GUARD": "off",
+    "GSTACK_SKILL_ROUTING": "off"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(rm -rf /)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~*)",
+      "Bash(rm -rf $HOME*)",
+      "Read(./**/.env*)",
+      "Read(./**/*.key)",
+      "Read(./**/*.pem)",
+      "Edit(.git/**)",
+      "Edit(.claude/settings.json)",
+      "Skill(taste-skill)",
+      "Skill(design-taste-frontend)",
+      "Skill(senior-frontend)",
+      "Skill(senior-fullstack)",
+      "Skill(ui-styling)",
+      "Skill(web-component-design)",
+      "Skill(page-transition-animation)",
+      "Skill(react-view-transitions)",
+      "Skill(vercel-react-view-transitions)",
+      "Skill(next-bundle-optimizer)",
+      "Skill(next-cache-components-adoption)",
+      "Skill(next-cache-components-optimizer)",
+      "Skill(next-dev-loop)",
+      "Skill(next-partial-prefetching-adoption)",
+      "Skill(next-partial-prefetching-optimizer)",
+      "Skill(gstack-ship)",
+      "Skill(land-and-deploy)",
+      "Skill(setup-deploy)",
+      "Skill(canary)",
+      "Skill(deploy-to-vercel)",
+      "Skill(vercel-cli-with-tokens)",
+      "Skill(gsap-core)",
+      "Skill(gsap-frameworks)",
+      "Skill(gsap-performance)",
+      "Skill(gsap-plugins)",
+      "Skill(gsap-react)",
+      "Skill(gsap-scrolltrigger)",
+      "Skill(gsap-timeline)",
+      "Skill(gsap-utils)",
+      "Skill(gsap-web)",
+      "Skill(threejs-animation)",
+      "Skill(threejs-asset-pipeline)",
+      "Skill(threejs-fundamentals)",
+      "Skill(threejs-geometry)",
+      "Skill(threejs-interaction)",
+      "Skill(threejs-lighting)",
+      "Skill(threejs-loaders)",
+      "Skill(threejs-materials)",
+      "Skill(threejs-performance)",
+      "Skill(threejs-postprocessing)",
+      "Skill(threejs-react-three-fiber)",
+      "Skill(threejs-shaders)",
+      "Skill(threejs-textures)",
+      "Skill(shader-glsl)",
+      "Skill(lottie-animation)",
+      "Skill(office-hours)",
+      "Skill(design-consultation)",
+      "Skill(autoplan)",
+      "Skill(web-design-guidelines)",
+      "Skill(writing-guidelines)",
+      "Skill(impeccable)",
+      "Skill(test-audit)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/plan-gate.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "SendMessage",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/msg-gate.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/rotate-check.sh"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-compact.sh"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|compact|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh"
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": ".claude/hooks/statusline.sh"
+  }
+}
