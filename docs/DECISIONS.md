@@ -54,3 +54,34 @@ Newest at the bottom. Each entry says what was decided, who decided it and why.
 ### Other notes
 - Sessions in the repository without WF_AGENT are treated as an agent named unknown and are locked outside docs/agents/unknown/. To work in the repository by hand with Claude Code, start it with WF_AGENT=master or edit outside Claude Code.
 - The git author email in commits is the one V1 already used publicly. To hide it, set a GitHub noreply address in git config before the first push.
+- plan-gate.sh also checks the raw path for .git before it resolves symlinks. Without that, .git/hooks/pre-commit, a symlink to the committed hook, slipped past the .git rule.
+- pre-compact.sh runs its git commands with -C on the project directory. Before, the snapshot named whatever branch the shell stood in.
+
+### Phase 0 test results
+Hook tests, by piping fake tool calls (44 of 44 pass):
+- Plan gate: ui's edit to src/x.txt is refused while locked, by symlink path and real path, and a `..` escape is refused. ui's edit to docs/agents/ui/plan.md works. After `gate.sh phase 2` and `gate.sh open ui`, ui's edit to src/x.txt and `git merge main` work, and platform stays locked. ui can't run `gate.sh open`. git push and pnpm add are refused while locked. Edits inside .git are refused for every agent, open or not.
+- With every gate open, researcher and chat can edit only their own folders. researcher's git merge, rebase, push, reset, pnpm add and `commit --no-verify` are refused, and a plain commit is allowed. chat's git push is refused.
+- Message gate: refuses researcher to ui, ui to researcher, and master, ui or researcher starting with chat. Allows researcher to master, master and chat to researcher, chat to master, ui, platform and qa, ui to platform and master, and ui's reply to chat after chat wrote first, including a recipient written as `chat [ref]`.
+- Pre-commit hook: a commit on agent/researcher that stages a file outside its folder is refused. A commit of its own folder works.
+- statusline.sh writes `<session> <pct>` to .git/wf-ctx/<agent>. rotate-check.sh at 81% blocks once with the handoff request, stays quiet on the next Stop, and starts swap.sh once handoff.md is newer than the request. researcher's request asks wobbblefoot first. Below 80% it does nothing.
+- pre-compact.sh with an agent_id counts auto compactions and puts ROTATE NOW in the third summary.
+
+Session tests with `claude -p`, Sonnet unless stated:
+- wf-ui as ui in bypassPermissions: the Write to src/x.txt is refused by plan-gate.sh with no prompt. A chore subagent's Write to src/y.txt is refused the same way.
+- The session-start text, including the unslop rules, is in a new session's context.
+- taste-skill, design-taste-frontend, gsap-core, impeccable and next-dev-loop are blocked by the deny rules. frontend-design loads.
+- wf-qa: grilling loads, and ponytail loads at level lite.
+- msg-gate.sh fires on a real SendMessage call: qa to researcher is refused with the gate's message.
+- ui-writer, one Fable 5.2 run: humanizer, ponytail and its six role skills are preloaded. unslop is not, as the docs say. The writer says it will read .claude/skills/unslop/SKILL.md first, as its fallback line tells it.
+- Bypass mode runs with no prompt for a read in a sibling worktree, `rm -rf` of a folder the agent made, and curl. `rm -rf ~/...` is refused by the deny list, also with no prompt.
+- The plan-phase skill loads with `effort: xhigh`. Whether the effort changes for the turn can't be seen from the CLI: the debug log shows the request's output_config collapsed. The docs say a skill's effort applies for the rest of the turn. If planning turns out to run at the session's level, the fallback in docs/AGENT_TEAM.md applies: managers run at their planning level, and master is switched by hand at phase start.
+
+### Checks left for after launch
+These need the live herdr session, or would disturb wobbblefoot's running herdr server, so Phase 0 didn't run them. Master checks them after the first start, with wobbblefoot:
+- `/list-agents` in each tab shows the other five, and `echo $WF_AGENT` prints the tab's name.
+- A session from start-agent.sh has its role file in context and no first message.
+- A workspace trust dialog at first start in each worktree. launch-wf.sh reports it and carries on.
+- swap.sh in a throwaway herdr session, and a message to `ui` reaching the fresh session after a swap.
+- Whether herdr's own resume after a server restart keeps role, model, effort and WF_AGENT.
+- `autoCompactWindow: 400000` taking effect in a subagent, and PreCompact carrying agent_id for a subagent. Neither is cheap to trigger in a test, and the docs don't say whether PreCompact fires for subagent compaction.
+- gstack's guard staying silent with GSTACK_DESTRUCTIVE_GUARD=off. The hook's source reads that variable first.
